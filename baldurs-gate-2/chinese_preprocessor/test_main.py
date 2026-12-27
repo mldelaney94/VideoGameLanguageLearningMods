@@ -15,9 +15,9 @@ SAVE_FOLDERS = [*range(103049, 103059), *range(103145, 103148),
 
 class MapperTest(unittest.TestCase):
   def test_names_keep_pinyin_on_the_same_line(self):
-    self.assertEqual(mapper('爱蒙'), '爱蒙 ai4 meng2')
-    self.assertEqual(mapper('“铁王座”守卫').count('\n'), 0)
-    self.assertEqual(mapper('威廉·比尔·小威廉').count('\n'), 0)
+    self.assertEqual(mapper('爱蒙'), '爱蒙ai4meng2')
+    for name in ('“好伙伴”柏传德', '威廉·加斯特', '威廉·比尔·小威廉'):
+      self.assertNotRegex(mapper(name), r'\s')
 
   def test_dialogue_keeps_pinyin_underneath(self):
     self.assertEqual(mapper('当然，爱蒙。'), '当然，爱蒙。\ndang1ran2，ai4 meng2。')
@@ -42,7 +42,7 @@ class GeneratedTlkTest(unittest.TestCase):
   def test_aimeng(self):
     for strref in AIMENG:
       self.assertEqual(
-        self.output.string_reps[strref].str_string, '爱蒙 ai4 meng2')
+        self.output.string_reps[strref].str_string, '爱蒙ai4meng2')
 
   def test_save_folder_names_are_untouched(self):
     for strref in SAVE_FOLDERS:
