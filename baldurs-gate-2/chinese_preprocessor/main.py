@@ -83,9 +83,7 @@ NOT_A_NAME = re.compile(r'[\n\t。！？!?…，,；;、]|(?:[：:—～.]|－�
 
 d = pyer.get_dictionary()
 def mapper(string: str) -> str:
-  # Strings without Chinese have no pinyin to add, and the engine relies on some
-  # of them verbatim: 103049 onwards are save folder names (see savename.2da),
-  # and empty entries must stay empty.
+  # Strings without Chinese have no pinyin to add
   if not HAN.search(string):
     return string
 
