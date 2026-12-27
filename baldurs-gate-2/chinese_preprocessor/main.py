@@ -97,7 +97,7 @@ def add_pinyin(string: str, d):
   chinese = ''.join(chinese)
   pinyin = ' '.join(pinyin)
   if is_name(chinese):
-    # The game breaks names at spaces, giving 爱蒙 / ai4 / meng2
+    # The game sometimes breaks a name at its spaces, e.g. 爱蒙 ai4 / meng2
     return chinese + tidy_punctuation(pinyin).replace(' ', '')
   if (chinese.count('\n') > 1):
     return tidy_punctuation(chinese + '\n\n' + pinyin)
