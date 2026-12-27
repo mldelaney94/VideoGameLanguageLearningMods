@@ -19,6 +19,10 @@ class MapperTest(unittest.TestCase):
     for name in ('“好伙伴”柏传德', '威廉·加斯特', '威廉·比尔·小威廉'):
       self.assertNotRegex(mapper(name), r'\s')
 
+  def test_whitespace_around_a_name_is_trimmed(self):
+    self.assertEqual(mapper(' “恶魔”菲德拉克'), '“恶魔”菲德拉克“e4mo2”fei1de2la1ke4')
+    self.assertEqual(mapper('豺狼人队长\n').count('\n'), 0)
+
   def test_dialogue_keeps_pinyin_underneath(self):
     self.assertEqual(mapper('当然，爱蒙。'), '当然，爱蒙。\ndang1ran2，ai4 meng2。')
 

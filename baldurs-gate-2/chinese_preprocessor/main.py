@@ -87,7 +87,7 @@ def mapper(string: str) -> str:
   if not HAN.search(string):
     return string
 
-  return add_pinyin(string, d)
+  return add_pinyin(string.strip(), d)
 
 def is_name(string: str) -> bool:
   return len(string) <= MAX_NAME_LENGTH and not NOT_A_NAME.search(string)
@@ -97,7 +97,8 @@ def add_pinyin(string: str, d):
   chinese = ''.join(chinese)
   pinyin = ' '.join(pinyin)
   if is_name(chinese):
-    # The game sometimes breaks a name at its spaces, e.g. 爱蒙 ai4 / meng2
+    # sometimes, if the names have spaces, it replaces them with newlines,
+    # leading to graphical glitches
     return chinese + tidy_punctuation(pinyin).replace(' ', '')
   if (chinese.count('\n') > 1):
     return tidy_punctuation(chinese + '\n\n' + pinyin)
