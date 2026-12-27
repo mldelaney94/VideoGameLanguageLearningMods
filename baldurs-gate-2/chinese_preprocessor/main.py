@@ -1,3 +1,5 @@
+import re
+
 import pinyiniser as pyer
 from tlk_parser import Tlk
 
@@ -57,26 +59,52 @@ GAME_TOKENS = {'<CHARNAME>', '<BROTHERSISTER>', '<DAYANDMONTH>',
   '<number>', '<DURATIONNOAND>', '<DOTS1>', '<DOTS2>', '<DOTS3>', '<DOTS4>',
   '<DOTS5>', '<EXPERIENCEAMOUNT>', '<TARGET>', '<CREATURE>', '<LEVELDIF>',
   '<losing>', '<battle>', '<RESOURCE>', '<PRO_HEHER>', '<AREA_NAME>',
-  '<MISSING_CONTENT>', '<PERCENT>', '<COMPLETE>', '<TIME>', '<REMAINING>'
+  '<MISSING_CONTENT>', '<PERCENT_COMPLETE>', '<TIME_REMAINING>',
+  '<PRO_LORDLADY>', '<PRO_SIRMADAM>',
+  # Misspelled in original .tlk
+  '<PRO_BROTHERSiSTER>'
 }
 
 SPECIAL_TOKENS = GAME_TOKENS | pyer.special_tokens
 REPLACEMENTS = PUNCTUATION_REPLACEMENTS
 
+HAN = re.compile('[\u3400-\u9fff\uf900-\ufaff]')
+
+# One issue we've had is that character names cause a graphical glitch if they
+# span greater than 1 line (sometimes, I think it's to do with passage length).
+# The glitch causes the first line of the speaking passage to be shunted to the
+# left off screen, so you lose a few characters
+# By trying to force 'names', which I've defined as short strings with only a
+# few accepted pieces of punctuation (see “好伙伴”柏传德 and 威廉·加斯特 as
+# examples of names with punctuation), to live on only one line, we have
+# attempted to eliminate this problem
+MAX_NAME_LENGTH = 16
+NOT_A_NAME = re.compile(r'[\n\t。！？!?…，,；;、]|(?:[：:—～.]|－－)$')
+
 d = pyer.get_dictionary()
 def mapper(string: str) -> str:
-  with_pinyin = add_pinyin(string, d)
+  # Strings without Chinese have no pinyin to add
+  if not HAN.search(string):
+    return string
 
-  return with_pinyin
+  return add_pinyin(string.strip(), d)
+
+def is_name(string: str) -> bool:
+  return len(string) <= MAX_NAME_LENGTH and not NOT_A_NAME.search(string)
 
 def add_pinyin(string: str, d):
   chinese, pinyin = pyer.get_segments_and_pinyin(string, d, SPECIAL_TOKENS)
   chinese = ''.join(chinese)
   pinyin = ' '.join(pinyin)
+  if is_name(chinese):
+    # sometimes, if the names have spaces, it replaces them with newlines,
+    # leading to graphical glitches
+    return chinese + tidy_punctuation(pinyin).replace(' ', '')
   if (chinese.count('\n') > 1):
-    string = chinese + '\n\n' + pinyin
-  else:
-    string = chinese + '\n' + pinyin
+    return tidy_punctuation(chinese + '\n\n' + pinyin)
+  return tidy_punctuation(chinese + '\n' + pinyin)
+
+def tidy_punctuation(string: str) -> str:
   for old, new in REPLACEMENTS.items():
     string = string.replace(old, new)
   return string

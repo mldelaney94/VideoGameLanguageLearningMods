@@ -17,3 +17,20 @@ print a character for them
 2. we can do in-game nlp (urgh)
 
 3. we can just release the pinyin version
+
+## Generating the pinyin version
+
+```bash
+./setup_venv.sh
+source ./activate_venv.sh
+python main.py                # writes dialog_with_just_pinyin.tlk
+python -m unittest test_main  # checks main.py and the generated file
+```
+
+## Certain lines avoided
+
+Strings with no Chinese are not edited. This includes fun strings like Strrefs
+103049-103058, 103145-103147 and 103195-103204 which are the autosave and
+quicksave folder names (see
+[savename.2da](https://gibberlings3.github.io/iesdp/files/2da/2da_bgee/savename.htm)),
+and a newline is not allowed in a Windows folder name.
