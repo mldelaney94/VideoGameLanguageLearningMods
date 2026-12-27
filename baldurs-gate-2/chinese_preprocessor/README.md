@@ -24,7 +24,7 @@ print a character for them
 ./setup_venv.sh
 source ./activate_venv.sh
 python main.py                # writes dialog_with_just_pinyin.tlk
-python -m unittest test_main  # checks the rules below and the generated file
+python -m unittest test_main  # checks main.py and the generated file
 ```
 
 ## Certain lines avoided
