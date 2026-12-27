@@ -1,3 +1,5 @@
+import re
+
 import pinyiniser as pyer
 from tlk_parser import Tlk
 
@@ -57,26 +59,48 @@ GAME_TOKENS = {'<CHARNAME>', '<BROTHERSISTER>', '<DAYANDMONTH>',
   '<number>', '<DURATIONNOAND>', '<DOTS1>', '<DOTS2>', '<DOTS3>', '<DOTS4>',
   '<DOTS5>', '<EXPERIENCEAMOUNT>', '<TARGET>', '<CREATURE>', '<LEVELDIF>',
   '<losing>', '<battle>', '<RESOURCE>', '<PRO_HEHER>', '<AREA_NAME>',
-  '<MISSING_CONTENT>', '<PERCENT>', '<COMPLETE>', '<TIME>', '<REMAINING>'
+  '<MISSING_CONTENT>', '<PERCENT_COMPLETE>', '<TIME_REMAINING>',
+  '<PRO_LORDLADY>', '<PRO_SIRMADAM>',
+  # Misspelt in the source .tlk, but still has to survive as one token.
+  '<PRO_BROTHERSiSTER>'
 }
 
 SPECIAL_TOKENS = GAME_TOKENS | pyer.special_tokens
 REPLACEMENTS = PUNCTUATION_REPLACEMENTS
 
+HAN = re.compile('[\u3400-\u9fff\uf900-\ufaff]')
+
+# A .tlk does not record what a string is used for, so names are recognised by
+# shape: one short line that does not read as a sentence. Item, spell, place and
+# button labels match too. That is the safe direction to be wrong in, because
+# they are also drawn in single-line widgets.
+MAX_NAME_LENGTH = 16
+NOT_A_NAME = re.compile(r'[\n\t。！？!?…，,；;、]|(?:[：:—～.]|－－)$')
+
 d = pyer.get_dictionary()
 def mapper(string: str) -> str:
-  with_pinyin = add_pinyin(string, d)
+  # Strings without Chinese have no pinyin to add, and the engine relies on some
+  # of them verbatim: 103049 onwards are save folder names (see savename.2da),
+  # and empty entries must stay empty.
+  if not HAN.search(string):
+    return string
 
-  return with_pinyin
+  return add_pinyin(string, d)
+
+def is_name(string: str) -> bool:
+  return len(string) <= MAX_NAME_LENGTH and not NOT_A_NAME.search(string)
 
 def add_pinyin(string: str, d):
   chinese, pinyin = pyer.get_segments_and_pinyin(string, d, SPECIAL_TOKENS)
   chinese = ''.join(chinese)
   pinyin = ' '.join(pinyin)
+  if is_name(chinese):
+    return chinese + ' ' + tidy_punctuation(pinyin)
   if (chinese.count('\n') > 1):
-    string = chinese + '\n\n' + pinyin
-  else:
-    string = chinese + '\n' + pinyin
+    return tidy_punctuation(chinese + '\n\n' + pinyin)
+  return tidy_punctuation(chinese + '\n' + pinyin)
+
+def tidy_punctuation(string: str) -> str:
   for old, new in REPLACEMENTS.items():
     string = string.replace(old, new)
   return string
