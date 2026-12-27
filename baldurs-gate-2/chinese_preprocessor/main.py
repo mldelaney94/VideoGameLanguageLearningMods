@@ -74,8 +74,10 @@ HAN = re.compile('[\u3400-\u9fff\uf900-\ufaff]')
 # span greater than 1 line (sometimes, I think it's to do with passage length).
 # The glitch causes the first line of the speaking passage to be shunted to the
 # left off screen, so you lose a few characters
-# By trying to force 'names', which I've defined as short strings with no
-# punctuation, to live on only one line, we attempt to eliminate this problem
+# By trying to force 'names', which I've defined as short strings with only a
+# few accepted pieces of punctuation (see “好伙伴”柏传德 and 威廉·加斯特 as
+# examples of names with punctuation), to live on only one line, we have
+# attempted to eliminate this problem
 MAX_NAME_LENGTH = 16
 NOT_A_NAME = re.compile(r'[\n\t。！？!?…，,；;、]|(?:[：:—～.]|－－)$')
 
