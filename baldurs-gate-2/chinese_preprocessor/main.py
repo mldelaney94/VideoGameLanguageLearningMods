@@ -61,7 +61,7 @@ GAME_TOKENS = {'<CHARNAME>', '<BROTHERSISTER>', '<DAYANDMONTH>',
   '<losing>', '<battle>', '<RESOURCE>', '<PRO_HEHER>', '<AREA_NAME>',
   '<MISSING_CONTENT>', '<PERCENT_COMPLETE>', '<TIME_REMAINING>',
   '<PRO_LORDLADY>', '<PRO_SIRMADAM>',
-  # Misspelling
+  # Misspelled in original .tlk
   '<PRO_BROTHERSiSTER>'
 }
 
