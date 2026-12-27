@@ -70,10 +70,12 @@ REPLACEMENTS = PUNCTUATION_REPLACEMENTS
 
 HAN = re.compile('[\u3400-\u9fff\uf900-\ufaff]')
 
-# We can't know what a string is used for, so all short lines that do not read
-# as a sentence are edited to have their chinese and pinyin on a single line.
-# This is supposed to try and target names specifically but often will affect
-# item and place names
+# One issue we've had is that character names cause a graphical glitch if they
+# span greater than 1 line (sometimes, I think it's to do with passage length).
+# The glitch causes the first line of the speaking passage to be shunted to the
+# left off screen, so you lose a few characters
+# By trying to force 'names', which I've defined as short strings with no
+# punctuation, to live on only one line, we eliminate this problem
 MAX_NAME_LENGTH = 16
 NOT_A_NAME = re.compile(r'[\n\t。！？!?…，,；;、]|(?:[：:—～.]|－－)$')
 
