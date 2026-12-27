@@ -61,7 +61,7 @@ GAME_TOKENS = {'<CHARNAME>', '<BROTHERSISTER>', '<DAYANDMONTH>',
   '<losing>', '<battle>', '<RESOURCE>', '<PRO_HEHER>', '<AREA_NAME>',
   '<MISSING_CONTENT>', '<PERCENT_COMPLETE>', '<TIME_REMAINING>',
   '<PRO_LORDLADY>', '<PRO_SIRMADAM>',
-  # Misspelt in the source .tlk, but still has to survive as one token.
+  # Misspelling
   '<PRO_BROTHERSiSTER>'
 }
 
@@ -70,10 +70,10 @@ REPLACEMENTS = PUNCTUATION_REPLACEMENTS
 
 HAN = re.compile('[\u3400-\u9fff\uf900-\ufaff]')
 
-# A .tlk does not record what a string is used for, so names are recognised by
-# shape: one short line that does not read as a sentence. Item, spell, place and
-# button labels match too. That is the safe direction to be wrong in, because
-# they are also drawn in single-line widgets.
+# We can't know what a string is used for, so all short lines that do not read
+# as a sentence are edited to have their chinese and pinyin on a single line.
+# This is supposed to try and target names specifically but often will affect
+# item and place names
 MAX_NAME_LENGTH = 16
 NOT_A_NAME = re.compile(r'[\n\t。！？!?…，,；;、]|(?:[：:—～.]|－－)$')
 
